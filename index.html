@@ -469,7 +469,7 @@
 
     <div id="mHorariosWrap" style="display:none;">
       <div class="section-label">Horarios de Suscripción y Rescate</div>
-      <div class="comment-box" id="mHorarios" style="white-space:pre-line;"></div>
+      <div class="comment-box" id="mHorarios"></div>
     </div>
 
     <div id="mCompWrap">
@@ -1887,25 +1887,44 @@ function openModal(f){
     objetivoWrap.style.display = "none";
   }
 
-  // Horarios de suscripción y rescate: se muestran juntos separados por
-  // guion (ej. "10 a 15 hs. - 10 a 15 hs."). Si en map_ObjetivoPolitica
-  // sólo se cargó uno de los dos, se muestra ese solo en vez de dejar un
-  // guion suelto; si no hay ninguno, la sección entera no se dibuja.
+  // Horarios de suscripción y rescate. Si cada celda tiene un solo renglón
+  // se muestran juntos separados por guion (ej. "10 a 15 hs. - 10 a 15 hs.").
+  // Si alguna celda trae saltos de línea (la macro los convierte en varios
+  // espacios seguidos), se muestran en dos columnas, Suscripción y Rescate,
+  // con un renglón por línea, igual que en el Excel. Si sólo se cargó uno de
+  // los dos se muestra ese solo; si no hay ninguno, la sección no se dibuja.
   const horariosWrap = document.getElementById("mHorariosWrap");
-  const horarios = [f.horarioSuscripcion, f.horarioRescate]
-    .map(h => (h || "").trim())
+  const horariosBox = document.getElementById("mHorarios");
+  const renglones = h => (h || "").split(/\s*[\r\n]+\s*|[ \t]{2,}/)
+    .map(s => s.trim())
     .filter(Boolean);
-  if(horarios.length){
+  const hSus = renglones(f.horarioSuscripcion);
+  const hRes = renglones(f.horarioRescate);
+  horariosBox.textContent = "";
+  if(hSus.length || hRes.length){
     horariosWrap.style.display = "block";
-    // Cuando el horario se divide entre Personas Físicas y Personas Jurídicas,
-    // cada tipo de persona va en su propio renglón (corte después de
-    // "Personas Físicas" / "Personas Jurídicas" si sigue más texto).
-    const horariosTexto = horarios.join(" - ")
-      .replace(/(Personas\s+(?:F[ií]sicas|Jur[ií]dicas))[ \t]*(?:-[ \t]*)?(?=\S)/gi, "$1\n")
-      // Si sólo viene rotulado "Personas Jurídicas", el corte va en el salto
-      // de línea de la celda de Excel (varios espacios) justo antes de ese tramo.
-      .replace(/[ \t]{2,}(?=(?:(?![ \t]{2,})[^\n])*Personas\s+Jur[ií]dicas)/gi, "\n");
-    document.getElementById("mHorarios").textContent = horariosTexto;
+    if(hSus.length > 1 || hRes.length > 1){
+      const grid = document.createElement("div");
+      grid.style.cssText = "display:grid; grid-template-columns:repeat(" +
+        ((hSus.length && hRes.length) ? 2 : 1) + ", minmax(0,1fr)); gap:4px 24px;";
+      [["Suscripción", hSus], ["Rescate", hRes]].forEach(([titulo, lineas]) => {
+        if(!lineas.length) return;
+        const col = document.createElement("div");
+        const head = document.createElement("div");
+        head.textContent = titulo;
+        head.style.cssText = "font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:2px;";
+        col.appendChild(head);
+        lineas.forEach(l => {
+          const d = document.createElement("div");
+          d.textContent = l;
+          col.appendChild(d);
+        });
+        grid.appendChild(col);
+      });
+      horariosBox.appendChild(grid);
+    } else {
+      horariosBox.textContent = [...hSus, ...hRes].join(" - ");
+    }
   } else {
     horariosWrap.style.display = "none";
   }
