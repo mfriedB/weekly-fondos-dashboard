@@ -1900,6 +1900,14 @@ function openModal(f){
     .filter(Boolean);
   const hSus = renglones(f.horarioSuscripcion);
   const hRes = renglones(f.horarioRescate);
+  // Si Rescate aclara el tipo de persona en cada renglón y Suscripción no,
+  // se le agrega a Suscripción el mismo rótulo de la fila correspondiente
+  // (como en el Excel, donde cada fila de las dos celdas es el mismo tipo).
+  const rotPersona = /\s*-?\s*(Personas\s+(?:F[ií]sicas|Jur[ií]dicas))\s*$/i;
+  if(hSus.length === hRes.length && hSus.length > 1 &&
+     hRes.every(l => rotPersona.test(l)) && !hSus.some(l => /Personas/i.test(l))){
+    hSus.forEach((l, i) => { hSus[i] = l + " - " + hRes[i].match(rotPersona)[1]; });
+  }
   horariosBox.textContent = "";
   if(hSus.length || hRes.length){
     horariosWrap.style.display = "block";
