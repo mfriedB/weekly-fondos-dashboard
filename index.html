@@ -1901,7 +1901,10 @@ function openModal(f){
     // cada tipo de persona va en su propio renglón (corte después de
     // "Personas Físicas" / "Personas Jurídicas" si sigue más texto).
     const horariosTexto = horarios.join(" - ")
-      .replace(/(Personas\s+(?:F[ií]sicas|Jur[ií]dicas))[ \t]*(?:-[ \t]*)?(?=\S)/gi, "$1\n");
+      .replace(/(Personas\s+(?:F[ií]sicas|Jur[ií]dicas))[ \t]*(?:-[ \t]*)?(?=\S)/gi, "$1\n")
+      // Si sólo viene rotulado "Personas Jurídicas", el corte va en el salto
+      // de línea de la celda de Excel (varios espacios) justo antes de ese tramo.
+      .replace(/[ \t]{2,}(?=(?:(?![ \t]{2,})[^\n])*Personas\s+Jur[ií]dicas)/gi, "\n");
     document.getElementById("mHorarios").textContent = horariosTexto;
   } else {
     horariosWrap.style.display = "none";
