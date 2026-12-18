@@ -1905,8 +1905,9 @@ function openModal(f){
     horariosWrap.style.display = "block";
     if(hSus.length > 1 || hRes.length > 1){
       const grid = document.createElement("div");
-      grid.style.cssText = "display:grid; grid-template-columns:repeat(" +
-        ((hSus.length && hRes.length) ? 2 : 1) + ", auto); justify-content:start; gap:4px 40px;";
+      // Flex con wrap: en pantallas angostas Rescate pasa debajo de
+      // Suscripción en vez de partir cada renglón en dos.
+      grid.style.cssText = "display:flex; flex-wrap:wrap; gap:10px 40px;";
       [["Suscripción", hSus], ["Rescate", hRes]].forEach(([titulo, lineas]) => {
         if(!lineas.length) return;
         const col = document.createElement("div");
@@ -1917,6 +1918,7 @@ function openModal(f){
         lineas.forEach(l => {
           const d = document.createElement("div");
           d.textContent = l;
+          d.style.whiteSpace = "nowrap";
           col.appendChild(d);
         });
         grid.appendChild(col);
