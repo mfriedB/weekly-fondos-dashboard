@@ -469,7 +469,7 @@
 
     <div id="mHorariosWrap" style="display:none;">
       <div class="section-label">Horarios de Suscripción y Rescate</div>
-      <div class="comment-box" id="mHorarios"></div>
+      <div class="comment-box" id="mHorarios" style="white-space:pre-line;"></div>
     </div>
 
     <div id="mCompWrap">
@@ -1897,7 +1897,12 @@ function openModal(f){
     .filter(Boolean);
   if(horarios.length){
     horariosWrap.style.display = "block";
-    document.getElementById("mHorarios").textContent = horarios.join(" - ");
+    // Cuando el horario se divide entre Personas Físicas y Personas Jurídicas,
+    // cada tipo de persona va en su propio renglón (corte después de
+    // "Personas Físicas" / "Personas Jurídicas" si sigue más texto).
+    const horariosTexto = horarios.join(" - ")
+      .replace(/(Personas\s+(?:F[ií]sicas|Jur[ií]dicas))[ \t]*(?:-[ \t]*)?(?=\S)/gi, "$1\n");
+    document.getElementById("mHorarios").textContent = horariosTexto;
   } else {
     horariosWrap.style.display = "none";
   }
